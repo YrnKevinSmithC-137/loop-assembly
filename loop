@@ -1,0 +1,31 @@
+include irvine32.inc 
+.data
+
+	mystr byte "hello",0
+	length1  = ($ - mystr -1)     ;let's find the string length without the null terminator
+								;$ = current value of the location counter
+	rev byte length1 dup(?)		;reserve space for the reversed string
+.code 
+	main proc
+	mov esi, offset mystr	;point esi to the start of the string
+	mov ecx, length1	;load the length of the string into ecx
+	;push each character onto the stack
+	pushloop:
+		mov al,[esi]	;load the next character from the string]
+		push eax		;push the character onto the stack
+		add esi, type mystr	;move to the next character in the string
+		loop pushloop	;repeat until all characters are pushed onto the stack
+		mov edi, offset rev	;point edi to the start of the reversed string
+		mov ecx, length1	;reload the length of the string into ecx
+		poploop:
+		    pop eax
+			mov [edi],al	;store the character in the reversed string
+			inc edi			;move to the next position in the reversed string
+			loop poploop	;repeat until all characters are popped from the stack
+		;print the reversed string
+		mov edx,offset rev
+		call WriteString
+		call Crlf
+	exit
+main endp
+end main
